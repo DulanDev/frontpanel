@@ -264,6 +264,41 @@ moving to the next control lights its tooltip at once.
 | --- | --- |
 | `#default` | The device, or the part of the page, whose tooltips share this timing. |
 
+## FpPopover
+
+A plate of controls, such as a knob or a row of keys, that drops from the button in its `trigger`
+slot: the same brushed-chrome plate as `FpMenu`. Focus moves to its first control and goes back to
+the button when it closes; Escape or a click outside closes it. It is not modal, so the rest of the
+device stays in use while a control on the plate is set; `modal` shuts out the rest of the page.
+Name the plate with `label`.
+
+```vue
+<FpPopover label="Tone">
+  <template #trigger>
+    <FpButton>Tone</FpButton>
+  </template>
+  <FpKnob v-model="bass" label="Bass" :min="-12" :max="12" />
+  <FpKnob v-model="treble" label="Treble" :min="-12" :max="12" />
+</FpPopover>
+```
+
+**`FpPopover`**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` |  | The plate's accessible name, such as the trigger's own words. |
+| `side` | `"left" \| "right" \| "bottom" \| "top"` | `"bottom"` | The side of the trigger the plate drops on. It flips to the other side when there is no room. |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | How the plate lines up with the trigger along that side. |
+| `modal` | `boolean` |  | Shuts out the rest of the page while the plate is open: focus stays inside it, and pointer events and scrolling outside it are blocked. Off by default, so the device stays in use while a control on the plate is set. |
+| `to` | `string \| HTMLElement` | `"body"` | Where the plate is mounted, a selector or an element. It takes the skin of the nearest `data-fp-skin` around the trigger with it; a custom skin set on another selector needs `to` inside that element. |
+| `open` | `boolean` | `false` |  |
+
+| Event or slot | Description |
+| --- | --- |
+| `@update:open` |  |
+| `#trigger` | The button that opens the plate, such as an `FpButton`. It gets `aria-haspopup` and `aria-expanded`, which hold a chrome button down while the plate is open. |
+| `#default` | The plate's controls. The first takes focus when it opens. |
+
 ## FpGelButton
 
 The glossy gel pill, for the panel's main action. One per panel.

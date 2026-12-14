@@ -19,6 +19,7 @@ import {
   FpMenuItem,
   FpMenuSeparator,
   FpMeter,
+  FpPopover,
   FpRadioGroup,
   FpReadout,
   FpScrew,
@@ -54,6 +55,8 @@ const lenses = ['flat', 'diffused', 'clear'] as const
 const sources = ['TAPE', 'TUNER', 'AUX'] as const
 const source = ref<string>('TAPE')
 const ejectOpen = ref(false)
+const eqBass = ref(2)
+const eqTreble = ref(-3)
 const transport = [
   { icon: 'left', name: 'Previous', tip: 'Back to the start of the track' },
   { icon: 'play', name: 'Play', tip: 'Play from the counter' },
@@ -295,6 +298,40 @@ moving to the next control lights its tooltip at once.
 <ApiTable name="FpTooltip" />
 
 <ApiTable name="FpTooltipProvider" />
+
+## FpPopover
+
+A plate of controls, such as a knob or a row of keys, that drops from the button in its `trigger`
+slot: the same brushed-chrome plate as `FpMenu`. Focus moves to its first control and goes back to
+the button when it closes; Escape or a click outside closes it. It is not modal, so the rest of the
+device stays in use while a control on the plate is set; `modal` shuts out the rest of the page.
+Name the plate with `label`.
+
+<div class="vp-raw demo demo-surface demo-row">
+  <!-- vp-raw: the plate mounts at the end of the page, outside the demo, so it needs its own. -->
+  <FpPopover label="Tone" class="vp-raw demo-row">
+    <template #trigger>
+      <FpButton>Tone <FpIcon name="down" /></FpButton>
+    </template>
+    <FpKnob v-model="eqBass" label="Bass" :min="-12" :max="12" :value-text="v => `${v} dB`" />
+    <FpKnob v-model="eqTreble" label="Treble" :min="-12" :max="12" :value-text="v => `${v} dB`" />
+  </FpPopover>
+  <FpLcd class="demo-lcd">
+    <FpLcdLine :text="`B${eqBass > 0 ? '+' : ''}${eqBass} T${eqTreble > 0 ? '+' : ''}${eqTreble}`" class="demo-lcd-line" />
+  </FpLcd>
+</div>
+
+```vue
+<FpPopover label="Tone">
+  <template #trigger>
+    <FpButton>Tone</FpButton>
+  </template>
+  <FpKnob v-model="bass" label="Bass" :min="-12" :max="12" />
+  <FpKnob v-model="treble" label="Treble" :min="-12" :max="12" />
+</FpPopover>
+```
+
+<ApiTable name="FpPopover" />
 
 ## FpGelButton
 
