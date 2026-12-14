@@ -140,6 +140,29 @@ describe('fpDialog', () => {
     expect(document.querySelector<HTMLElement>('.fp-dialog-scrim')!.dataset.fpSkin).toBe('gunmetal')
   })
 
+  it('focuses the first control in its content or footer when it opens', async () => {
+    await open(ejectDialog())
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
+  })
+
+  it('focuses its close button when its content and footer have no control', async () => {
+    await open(ejectDialog({ footer: false }))
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Close Eject disc')
+  })
+
+  it('leaves the first focus to an @open-auto-focus handler', async () => {
+    const wrapper = ejectDialog({
+      attrs: {
+        onOpenAutoFocus: (event: Event) => {
+          event.preventDefault()
+          ;[...document.querySelectorAll<HTMLElement>('.fp-dialog-actions button')].at(-1)!.focus()
+        },
+      },
+    })
+    await open(wrapper)
+    expect(document.activeElement?.textContent?.trim()).toBe('Eject')
+  })
+
   it('opens without warnings', async () => {
     const warn = vi.spyOn(console, 'warn')
     await open(ejectDialog())

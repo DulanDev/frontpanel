@@ -53,6 +53,21 @@ const attrs = useAttrs()
 
 const trigger = ref<{ $el: Node }>()
 const skin = useCarriedSkin(trigger, open)
+
+// Reka focuses the first control in the dialog, which is the close button in the title bar. Focus
+// goes to the first control in the content or footer instead, and to the close button only when
+// they have none. A caller's own @open-auto-focus decides for itself.
+const focusable = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+function focusFirst(event: Event) {
+  if (attrs.onOpenAutoFocus)
+    return
+  const box = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
+  const first = box?.querySelector<HTMLElement>(`:is(.fp-window-body, .fp-dialog-actions) :is(${focusable})`)
+  if (first) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 </script>
 
 <template>
@@ -71,6 +86,7 @@ const skin = useCarriedSkin(trigger, open)
           :class="[props.sheet ? 'fp-sheet-panel' : 'fp-module']"
           :data-fp-sheet="props.sheet ? '' : undefined"
           :data-fp-skin="skin"
+          @open-auto-focus="focusFirst"
         >
           <div class="fp-module-title">
             <DialogTitle :as="`h${props.level}`" class="fp-silk fp-window-title">
