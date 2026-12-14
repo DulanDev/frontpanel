@@ -138,6 +138,18 @@ const tracks = ['01 Intro', '02 Chrome Horizon', '03 Gel Pressure', '04 Silkscre
               </div>
             </div>
 
+            <!-- A specimen plate of controls, held open and hidden, as the menu. -->
+            <div class="fp-plate fp-popover menu" aria-hidden="true">
+              <div class="row">
+                <button type="button" class="fp-chrome-btn" tabindex="-1">
+                  Low
+                </button>
+                <button type="button" class="fp-chrome-btn" tabindex="-1" aria-pressed="true">
+                  High
+                </button>
+              </div>
+            </div>
+
             <!-- A specimen dialog held in a box over its scrim, not over the page: hidden, as the menu. -->
             <div class="dialog-spot" aria-hidden="true">
               <div class="fp-dialog-scrim" />

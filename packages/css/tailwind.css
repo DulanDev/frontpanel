@@ -2035,9 +2035,60 @@
 }
 
 /**
- * Faceplate menu: a small brushed-chrome plate that drops from the button that opens it, holding
- * fp-menu-item rows and fp-menu-separator grooves. Placing it is up to you, or to Reka's
- * DropdownMenu, which also sets the `data-state="open"` it drops in on.
+ * A brushed-chrome plate that drops from the button that opens it: the surface of every floating
+ * panel on the device. Add fp-popover for one that holds controls; fp-menu carries the same rules.
+ * Placing it is up to you, or to Reka, which also sets the `data-state="open"` it drops in on.
+ */
+@utility fp-plate {
+  color-scheme: var(--fp-scheme);
+  z-index: 50;
+  box-sizing: border-box;
+  border-radius: 6px;
+  color: var(--fp-color-ink);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--fp-color-chrome-hi) 60%, var(--fp-color-chrome-100)) 0%,
+    var(--fp-color-chrome-100) 40%,
+    var(--fp-color-chrome-300) 100%
+  );
+  box-shadow:
+    0 0 0 1px var(--fp-color-edge),
+    inset 1px 1px 0 var(--fp-color-bevel-hi),
+    inset -1px -1px 0 var(--fp-color-bevel-lo),
+    2px 3px 0 var(--fp-color-cast),
+    0 12px 18px -8px var(--fp-color-cast);
+
+  /* The plate takes focus when a pointer opens it; its rows show where the keys are. */
+  outline: none;
+
+  &[data-state="open"] {
+    animation: fp-menu-drop 90ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-state="open"] {
+      animation: none;
+    }
+  }
+
+  /* Forced colours drop the chrome and its shadows: an outline keeps the plate's edge. */
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/**
+ * A plate of controls, such as a knob or a row of keys, on fp-plate. Placing it is up to you, or
+ * to Reka's Popover.
+ */
+@utility fp-popover {
+  padding: 0.75rem;
+}
+
+/**
+ * Faceplate menu: an fp-plate holding fp-menu-item rows and fp-menu-separator grooves. It carries
+ * fp-plate's rules itself, so it needs no fp-plate beside it. Placing it is up to you, or to
+ * Reka's DropdownMenu, which also sets the `data-state="open"` it drops in on.
  */
 @utility fp-menu {
   color-scheme: var(--fp-scheme);
