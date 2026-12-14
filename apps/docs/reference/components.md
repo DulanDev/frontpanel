@@ -25,6 +25,8 @@ import {
   FpSilk,
   FpSlider,
   FpSwitch,
+  FpTooltip,
+  FpTooltipProvider,
   FpWell,
   FpWindow,
 } from '@frontpanel/vue'
@@ -52,6 +54,11 @@ const lenses = ['flat', 'diffused', 'clear'] as const
 const sources = ['TAPE', 'TUNER', 'AUX'] as const
 const source = ref<string>('TAPE')
 const ejectOpen = ref(false)
+const transport = [
+  { icon: 'left', name: 'Previous', tip: 'Back to the start of the track' },
+  { icon: 'play', name: 'Play', tip: 'Play from the counter' },
+  { icon: 'right', name: 'Next', tip: 'Skip to the next track' },
+] as const
 const ejected = ref(false)
 const tapes = [
   { value: 'normal', label: 'Normal' },
@@ -252,6 +259,42 @@ along the bottom edge as the page extra's bottom sheet (`fp-sheet-panel`); decid
 media query.
 
 <ApiTable name="FpDialog" />
+
+## FpTooltip
+
+A small LCD tag that lights up beside the control in its `trigger` slot: after a short rest of the
+pointer, or at once when the control takes focus. Escape puts it out, and touch never lights it. It
+holds plain text that describes the control, read after the control's own name, so an icon-only
+button keeps its `aria-label`. Never put anything in a tooltip that is not said elsewhere too.
+
+Wrap the device in an `FpTooltipProvider` so its tooltips share their timing: once one is lit,
+moving to the next control lights its tooltip at once.
+
+<div class="vp-raw demo demo-surface demo-row">
+  <FpTooltipProvider>
+    <FpButtonGroup aria-label="Transport">
+      <FpTooltip v-for="key in transport" :key="key.icon" :text="key.tip" side="bottom" class="vp-raw">
+        <template #trigger>
+          <FpButton :aria-label="key.name"><FpIcon :name="key.icon" /></FpButton>
+        </template>
+      </FpTooltip>
+    </FpButtonGroup>
+  </FpTooltipProvider>
+</div>
+
+```vue
+<FpTooltipProvider>
+  <FpTooltip text="Back to the start of the track">
+    <template #trigger>
+      <FpButton aria-label="Previous"><FpIcon name="left" /></FpButton>
+    </template>
+  </FpTooltip>
+</FpTooltipProvider>
+```
+
+<ApiTable name="FpTooltip" />
+
+<ApiTable name="FpTooltipProvider" />
 
 ## FpGelButton
 

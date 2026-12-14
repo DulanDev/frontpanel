@@ -219,6 +219,51 @@ media query.
 | `#default` | The dialog's content. It scrolls when it is taller than the screen allows. |
 | `#footer` | A row of buttons under the content. An `FpDialogClose` among them closes the dialog. |
 
+## FpTooltip
+
+A small LCD tag that lights up beside the control in its `trigger` slot: after a short rest of the
+pointer, or at once when the control takes focus. Escape puts it out, and touch never lights it. It
+holds plain text that describes the control, read after the control's own name, so an icon-only
+button keeps its `aria-label`. Never put anything in a tooltip that is not said elsewhere too.
+
+Wrap the device in an `FpTooltipProvider` so its tooltips share their timing: once one is lit,
+moving to the next control lights its tooltip at once.
+
+```vue
+<FpTooltipProvider>
+  <FpTooltip text="Back to the start of the track">
+    <template #trigger>
+      <FpButton aria-label="Previous"><FpIcon name="left" /></FpButton>
+    </template>
+  </FpTooltip>
+</FpTooltipProvider>
+```
+
+**`FpTooltip`**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` (required) | `string` |  | The tag's text. It describes the control, read after the control's own name; it never names it, so an icon-only button still needs an `aria-label`. |
+| `side` | `"left" \| "right" \| "bottom" \| "top"` | `"top"` | The side of the trigger the tag lights on. It flips to the other side when there is no room. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | How the tag lines up with the trigger along that side. |
+| `to` | `string \| HTMLElement` | `"body"` | Where the tag is mounted, a selector or an element. It takes the skin of the nearest `data-fp-skin` around the trigger with it; a custom skin set on another selector needs `to` inside that element. |
+| `open` | `boolean` | `false` |  |
+
+| Event or slot | Description |
+| --- | --- |
+| `@update:open` |  |
+| `#trigger` | The control the tag describes, such as an `FpButton`. It must take focus. |
+
+**`FpTooltipProvider`**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `delay` | `number` | `tooltipDelay` | How long the pointer rests on a control before its tooltip opens, in milliseconds. |
+
+| Event or slot | Description |
+| --- | --- |
+| `#default` | The device, or the part of the page, whose tooltips share this timing. |
+
 ## FpGelButton
 
 The glossy gel pill, for the panel's main action. One per panel.

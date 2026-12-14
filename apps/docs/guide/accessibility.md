@@ -34,6 +34,9 @@ your markup. What the kit guarantees:
   </FpButton>
   ```
 
+- **A tooltip describes; it never names.** `FpTooltip` is read after the control's own name, so an
+  icon-only button keeps its `aria-label` under a tooltip. A tooltip never opens on touch and opens
+  only after a pause on hover, so never put anything in one that is not also said elsewhere.
 - **`pressed` makes a toggle.** Leave it unset for an ordinary button, which then gets no
   `aria-pressed`.
 - **A short key label can have a full spoken name.** A piano key's printed `label` names it; where
