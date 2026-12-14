@@ -1776,6 +1776,78 @@
 }
 
 /**
+ * A dialog: an fp-window lifted over the page in the middle of the screen, above an fp-dialog-scrim.
+ * Wear it with fp-module, or on a phone with the page extra's fp-sheet-panel and a `data-fp-sheet`
+ * attribute, which sets it along the bottom edge. Its fp-window-body scrolls; the title bar and the
+ * fp-dialog-actions row stay.
+ */
+@utility fp-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(28rem, 100% - 2rem);
+  height: fit-content;
+  max-height: 85dvh;
+  margin: auto;
+  overflow: hidden;
+  /* Focus goes to its first control; the dialog itself only holds it when it has none. */
+  outline: none;
+
+  &:not([data-fp-sheet]) {
+    box-shadow:
+      0 0 0 1px var(--fp-color-edge),
+      inset 1px 1px 0 var(--fp-color-bevel-hi),
+      inset -1px -1px 0 var(--fp-color-bevel-lo),
+      2px 3px 0 var(--fp-color-cast),
+      0 18px 32px -10px var(--fp-color-cast);
+  }
+
+  &[data-fp-sheet] {
+    inset: auto 0 0;
+    width: 100%;
+    margin: 0;
+  }
+
+  & > .fp-window-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Forced colours drop the shadow that lifts it off the page: a solid outline keeps its edge. */
+  @media (forced-colors: active) {
+    outline: 2px solid CanvasText;
+  }
+}
+
+/** The dimmed page under an open fp-dialog. */
+@utility fp-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: var(--fp-color-scrim);
+
+  /* Forced colours would paint it in the page colour and hide the page: the dialog's outline is enough. */
+  @media (forced-colors: active) {
+    background-color: transparent;
+  }
+}
+
+/** A dialog's row of buttons under its body, set to the right below a groove. */
+@utility fp-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-top: 1px solid var(--fp-color-bevel-lo);
+  box-shadow: inset 0 1px 0 var(--fp-color-bevel-hi);
+}
+
+/**
  * Faceplate menu: a small brushed-chrome plate that drops from the button that opens it, holding
  * fp-menu-item rows and fp-menu-separator grooves. Placing it is up to you, or to Reka's
  * DropdownMenu, which also sets the `data-state="open"` it drops in on.
