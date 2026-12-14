@@ -207,6 +207,20 @@ const fixtures: Fixture[] = [
     },
   },
   {
+    // A tooltip describes; it never names. The icon button keeps its own aria-label, and a missing
+    // name here would fail the scan.
+    name: 'tooltip on an icon button, open',
+    covers: ['FpTooltip', 'FpTooltipProvider', 'FpButton', 'FpIcon'],
+    render: () => h(kit.FpTooltipProvider, null, () => h(kit.FpTooltip, { text: 'Saves to slot 1' }, {
+      trigger: () => h(kit.FpButton, { 'aria-label': 'Save' }, () => h(kit.FpIcon, { name: 'save' })),
+    })),
+    prepare: async (wrapper) => {
+      await wrapper.get('button').trigger('focus')
+      await flushPromises()
+      expect(document.querySelector('.fp-tooltip')).not.toBeNull()
+    },
+  },
+  {
     name: 'dialog, open',
     covers: ['FpDialog', 'FpDialogClose', 'FpButton', 'FpGelButton'],
     render: () => h(kit.FpDialog, { title: 'Eject disc' }, {
