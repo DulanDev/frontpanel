@@ -174,6 +174,96 @@ Its button can sit in an `FpButtonGroup`, joined to the action it offers more of
 | `@select` |  |
 | `#default` | The content. |
 
+## FpDialog
+
+A window lifted over the page, over a dimmed scrim, for a question the device asks before it acts.
+The button in its `trigger` slot opens it, or `v-model:open` does. Focus moves to its first control
+and stays inside while it is open; Escape, the close button in its title bar or a click on the
+dimmed page closes it, and focus goes back to the button. The `footer` slot holds its buttons, and
+an `FpDialogClose` among them closes it. Its body scrolls when it is taller than the screen allows.
+
+```vue
+<FpDialog v-model:open="open" title="Eject disc">
+  <template #trigger>
+    <FpButton>Eject</FpButton>
+  </template>
+  <p>The tray opens and playback stops.</p>
+  <template #footer>
+    <FpDialogClose as-child><FpButton>Cancel</FpButton></FpDialogClose>
+    <FpGelButton @click="eject(); open = false">Eject</FpGelButton>
+  </template>
+</FpDialog>
+```
+
+Reka's events pass through to the dialog. `@pointer-down-outside.prevent` keeps a dialog with a half
+filled form open when the dimmed page is clicked, and `@open-auto-focus` moves the first focus
+elsewhere, such as onto Cancel before an action that cannot be undone. On a phone, `sheet` sets it
+along the bottom edge as the page extra's bottom sheet (`fp-sheet-panel`); decide when from your own
+media query.
+
+**`FpDialog`**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` (required) | `string` |  | The dialog's name, shown in its title bar; it also names the dialog for assistive tech. |
+| `level` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | The title's heading level. |
+| `closeLabel` | `string` |  | The close button's accessible name. Defaults to "Close" and the title. |
+| `sheet` | `boolean` |  | Wears the phone bottom sheet (`fp-sheet-panel`, in the opt-in page extra) along the bottom edge, sliding up with `fp-sheet`, instead of the window in the middle of the screen. Choose when to use it yourself, for example from a media query. |
+| `to` | `string \| HTMLElement` | `"body"` | Where the dialog is mounted, a selector or an element. It takes the skin of the nearest `data-fp-skin` around the trigger with it; a custom skin set on another selector needs `to` inside that element. |
+| `open` | `boolean` | `false` |  |
+
+| Event or slot | Description |
+| --- | --- |
+| `@update:open` |  |
+| `#trigger` | The button that opens the dialog, such as an `FpButton`. Leave it out to open the dialog only from `v-model:open`; focus then goes back wherever it was. |
+| `#default` | The dialog's content. It scrolls when it is taller than the screen allows. |
+| `#footer` | A row of buttons under the content. An `FpDialogClose` among them closes the dialog. |
+
+## FpTooltip
+
+A small LCD tag that lights up beside the control in its `trigger` slot: after a short rest of the
+pointer, or at once when the control takes focus. Escape puts it out, and touch never lights it. It
+holds plain text that describes the control, read after the control's own name, so an icon-only
+button keeps its `aria-label`. Never put anything in a tooltip that is not said elsewhere too.
+
+Wrap the device in an `FpTooltipProvider` so its tooltips share their timing: once one is lit,
+moving to the next control lights its tooltip at once.
+
+```vue
+<FpTooltipProvider>
+  <FpTooltip text="Back to the start of the track">
+    <template #trigger>
+      <FpButton aria-label="Previous"><FpIcon name="left" /></FpButton>
+    </template>
+  </FpTooltip>
+</FpTooltipProvider>
+```
+
+**`FpTooltip`**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` (required) | `string` |  | The tag's text. It describes the control, read after the control's own name; it never names it, so an icon-only button still needs an `aria-label`. |
+| `side` | `"left" \| "right" \| "bottom" \| "top"` | `"top"` | The side of the trigger the tag lights on. It flips to the other side when there is no room. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | How the tag lines up with the trigger along that side. |
+| `to` | `string \| HTMLElement` | `"body"` | Where the tag is mounted, a selector or an element. It takes the skin of the nearest `data-fp-skin` around the trigger with it; a custom skin set on another selector needs `to` inside that element. |
+| `open` | `boolean` | `false` |  |
+
+| Event or slot | Description |
+| --- | --- |
+| `@update:open` |  |
+| `#trigger` | The control the tag describes, such as an `FpButton`. It must take focus. |
+
+**`FpTooltipProvider`**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `delay` | `number` | `tooltipDelay` | How long the pointer rests on a control before its tooltip opens, in milliseconds. |
+
+| Event or slot | Description |
+| --- | --- |
+| `#default` | The device, or the part of the page, whose tooltips share this timing. |
+
 ## FpGelButton
 
 The glossy gel pill, for the panel's main action. One per panel.

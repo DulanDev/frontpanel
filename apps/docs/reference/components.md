@@ -5,6 +5,8 @@ import {
   FpCap,
   FpCheckbox,
   FpCheckboxGroup,
+  FpDialog,
+  FpDialogClose,
   FpGelButton,
   FpHousing,
   FpIcon,
@@ -23,6 +25,8 @@ import {
   FpSilk,
   FpSlider,
   FpSwitch,
+  FpTooltip,
+  FpTooltipProvider,
   FpWell,
   FpWindow,
 } from '@frontpanel/vue'
@@ -49,6 +53,13 @@ const seconds = ref(125)
 const lenses = ['flat', 'diffused', 'clear'] as const
 const sources = ['TAPE', 'TUNER', 'AUX'] as const
 const source = ref<string>('TAPE')
+const ejectOpen = ref(false)
+const transport = [
+  { icon: 'left', name: 'Previous', tip: 'Back to the start of the track' },
+  { icon: 'play', name: 'Play', tip: 'Play from the counter' },
+  { icon: 'right', name: 'Next', tip: 'Skip to the next track' },
+] as const
+const ejected = ref(false)
 const tapes = [
   { value: 'normal', label: 'Normal' },
   { value: 'chrome', label: 'Chrome', color: 'amber' as const },
@@ -201,6 +212,89 @@ Its button can sit in an `FpButtonGroup`, joined to the action it offers more of
 <ApiTable name="FpMenu" />
 
 <ApiTable name="FpMenuItem" />
+
+## FpDialog
+
+A window lifted over the page, over a dimmed scrim, for a question the device asks before it acts.
+The button in its `trigger` slot opens it, or `v-model:open` does. Focus moves to its first control
+and stays inside while it is open; Escape, the close button in its title bar or a click on the
+dimmed page closes it, and focus goes back to the button. The `footer` slot holds its buttons, and
+an `FpDialogClose` among them closes it. Its body scrolls when it is taller than the screen allows.
+
+<div class="vp-raw demo demo-surface demo-row">
+  <!-- vp-raw: the dialog mounts at the end of the page, outside the demo, so it needs its own. -->
+  <FpDialog v-model:open="ejectOpen" title="Eject disc" class="vp-raw">
+    <template #trigger>
+      <FpButton :disabled="ejected">Eject</FpButton>
+    </template>
+    <p class="demo-dialog-text">The tray opens and playback stops.</p>
+    <template #footer>
+      <FpDialogClose as-child><FpButton>Cancel</FpButton></FpDialogClose>
+      <FpGelButton @click="ejected = true; ejectOpen = false">Eject</FpGelButton>
+    </template>
+  </FpDialog>
+  <FpButton v-if="ejected" @click="ejected = false">Load</FpButton>
+  <FpLcd class="demo-lcd">
+    <FpLcdLine :text="ejected ? 'TRAY OPEN' : 'DISC IN'" class="demo-lcd-line" />
+  </FpLcd>
+</div>
+
+```vue
+<FpDialog v-model:open="open" title="Eject disc">
+  <template #trigger>
+    <FpButton>Eject</FpButton>
+  </template>
+  <p>The tray opens and playback stops.</p>
+  <template #footer>
+    <FpDialogClose as-child><FpButton>Cancel</FpButton></FpDialogClose>
+    <FpGelButton @click="eject(); open = false">Eject</FpGelButton>
+  </template>
+</FpDialog>
+```
+
+Reka's events pass through to the dialog. `@pointer-down-outside.prevent` keeps a dialog with a half
+filled form open when the dimmed page is clicked, and `@open-auto-focus` moves the first focus
+elsewhere, such as onto Cancel before an action that cannot be undone. On a phone, `sheet` sets it
+along the bottom edge as the page extra's bottom sheet (`fp-sheet-panel`); decide when from your own
+media query.
+
+<ApiTable name="FpDialog" />
+
+## FpTooltip
+
+A small LCD tag that lights up beside the control in its `trigger` slot: after a short rest of the
+pointer, or at once when the control takes focus. Escape puts it out, and touch never lights it. It
+holds plain text that describes the control, read after the control's own name, so an icon-only
+button keeps its `aria-label`. Never put anything in a tooltip that is not said elsewhere too.
+
+Wrap the device in an `FpTooltipProvider` so its tooltips share their timing: once one is lit,
+moving to the next control lights its tooltip at once.
+
+<div class="vp-raw demo demo-surface demo-row">
+  <FpTooltipProvider>
+    <FpButtonGroup aria-label="Transport">
+      <FpTooltip v-for="key in transport" :key="key.icon" :text="key.tip" side="bottom" class="vp-raw">
+        <template #trigger>
+          <FpButton :aria-label="key.name"><FpIcon :name="key.icon" /></FpButton>
+        </template>
+      </FpTooltip>
+    </FpButtonGroup>
+  </FpTooltipProvider>
+</div>
+
+```vue
+<FpTooltipProvider>
+  <FpTooltip text="Back to the start of the track">
+    <template #trigger>
+      <FpButton aria-label="Previous"><FpIcon name="left" /></FpButton>
+    </template>
+  </FpTooltip>
+</FpTooltipProvider>
+```
+
+<ApiTable name="FpTooltip" />
+
+<ApiTable name="FpTooltipProvider" />
 
 ## FpGelButton
 

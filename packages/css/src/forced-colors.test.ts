@@ -46,6 +46,7 @@ const fineAsIs: Record<string, string> = {
   'fp-window': 'layout',
   'fp-window-title': 'text',
   'fp-window-body': 'layout',
+  'fp-dialog-actions': 'its borders are kept, in the system colour',
   'fp-menu-separator': 'its borders are kept, in the system colour',
   'fp-silk': 'text',
   'fp-lcd-line': 'text',

@@ -138,6 +138,38 @@ const tracks = ['01 Intro', '02 Chrome Horizon', '03 Gel Pressure', '04 Silkscre
               </div>
             </div>
 
+            <!-- A specimen dialog held in a box over its scrim, not over the page: hidden, as the menu. -->
+            <div class="dialog-spot" aria-hidden="true">
+              <div class="fp-dialog-scrim" />
+              <div class="fp-module fp-window fp-dialog">
+                <div class="fp-module-title">
+                  <span class="fp-silk fp-window-title">Eject disc?</span>
+                  <button type="button" class="fp-chrome-btn" tabindex="-1">
+                    Close
+                  </button>
+                </div>
+                <div class="fp-window-body">
+                  The tray opens and playback stops.
+                </div>
+                <div class="fp-dialog-actions">
+                  <button type="button" class="fp-chrome-btn" tabindex="-1">
+                    Cancel
+                  </button>
+                  <button type="button" class="fp-gel" tabindex="-1">
+                    Eject
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- A specimen tooltip, held in place under the button it would describe. -->
+            <div class="tooltip-spot">
+              <button type="button" class="fp-chrome-btn" tabindex="-1" aria-hidden="true">
+                Rec
+              </button>
+              <span class="fp-tooltip" aria-hidden="true">Record from the tuner</span>
+            </div>
+
             <div class="fp-module fp-window fp-lens-diffused">
               <div class="fp-module-title">
                 <h3 class="fp-silk fp-window-title">
@@ -269,6 +301,29 @@ const tracks = ['01 Intro', '02 Chrome Horizon', '03 Gel Pressure', '04 Silkscre
 
 .menu {
   justify-self: start;
+}
+
+.dialog-spot {
+  position: relative;
+  display: grid;
+  padding: 1.5rem 1rem;
+  border-radius: 8px;
+  overflow: clip;
+}
+
+.dialog-spot .fp-dialog-scrim {
+  position: absolute;
+}
+
+.tooltip-spot {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.dialog-spot .fp-dialog {
+  position: relative;
+  z-index: 51;
 }
 
 .mixer {

@@ -39,3 +39,79 @@
     translate: 0 0;
   }
 }
+
+/*
+ * A dialog powering on, for <Transition name="fp-dialog"> on the dialog and its scrim: a fade, and
+ * the dialog grows the last few per cent into place. Exit is quicker. Transitions, so a dialog
+ * closed mid-flight turns back instead of restarting.
+ */
+.fp-dialog-enter-active,
+.fp-dialog-leave-active {
+  transition-property: opacity, scale;
+  transition-timing-function: ease-out;
+}
+
+.fp-dialog-enter-active {
+  transition-duration: 120ms;
+}
+
+.fp-dialog-leave-active {
+  transition-duration: 90ms;
+}
+
+.fp-dialog-enter-from,
+.fp-dialog-leave-to {
+  opacity: 0;
+}
+
+.fp-dialog.fp-dialog-enter-from,
+.fp-dialog.fp-dialog-leave-to {
+  scale: 0.97;
+}
+
+/*
+ * Reduced motion: no growth, and 1 ms rather than 0, which reads as instant. A 0 ms transition
+ * fires no transitionend, so the dialog would never finish leaving.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .fp-dialog-enter-active,
+  .fp-dialog-leave-active {
+    transition-duration: 1ms;
+  }
+
+  .fp-dialog.fp-dialog-enter-from,
+  .fp-dialog.fp-dialog-leave-to {
+    scale: none;
+  }
+}
+
+/*
+ * A tooltip lighting up, for <Transition name="fp-tooltip">: a fade only, since it sits right by
+ * the control and should not move. Exit is quicker.
+ */
+.fp-tooltip-enter-active,
+.fp-tooltip-leave-active {
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+}
+
+.fp-tooltip-enter-active {
+  transition-duration: 120ms;
+}
+
+.fp-tooltip-leave-active {
+  transition-duration: 90ms;
+}
+
+.fp-tooltip-enter-from,
+.fp-tooltip-leave-to {
+  opacity: 0;
+}
+
+/* Reduced motion: 1 ms rather than 0, as the dialog, so the tooltip still finishes leaving. */
+@media (prefers-reduced-motion: reduce) {
+  .fp-tooltip-enter-active,
+  .fp-tooltip-leave-active {
+    transition-duration: 1ms;
+  }
+}
