@@ -87,6 +87,8 @@ export const tokens: Tokens = {
 
     'color-backdrop': '#a3b0c3',
     'color-backdrop-hi': '#e2e8f0',
+    // The dimmed page under a dialog: the skin's deepest colour, part see-through.
+    'color-scrim': 'rgb(26 31 41 / 0.45)',
 
     'font-display': '"Michroma", "Arial Black", sans-serif',
     'font-lcd': '"VT323", "Courier New", monospace',
@@ -144,5 +146,7 @@ export const tokens: Tokens = {
 
     'color-backdrop': '#0d1016',
     'color-backdrop-hi': '#1c2230',
+    // Darker than Silver's: the page under it is already near black.
+    'color-scrim': 'rgb(11 14 18 / 0.6)',
   },
 }

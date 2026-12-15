@@ -206,6 +206,50 @@ const fixtures: Fixture[] = [
       expect(document.querySelector('[role="menu"]')).not.toBeNull()
     },
   },
+  {
+    // A tooltip describes; it never names. The icon button keeps its own aria-label, and a missing
+    // name here would fail the scan.
+    name: 'tooltip on an icon button, open',
+    covers: ['FpTooltip', 'FpTooltipProvider', 'FpButton', 'FpIcon'],
+    render: () => h(kit.FpTooltipProvider, null, () => h(kit.FpTooltip, { text: 'Saves to slot 1' }, {
+      trigger: () => h(kit.FpButton, { 'aria-label': 'Save' }, () => h(kit.FpIcon, { name: 'save' })),
+    })),
+    prepare: async (wrapper) => {
+      await wrapper.get('button').trigger('focus')
+      await flushPromises()
+      expect(document.querySelector('.fp-tooltip')).not.toBeNull()
+    },
+  },
+  {
+    name: 'popover with a knob, open',
+    covers: ['FpPopover', 'FpKnob', 'FpButton'],
+    render: () => h(kit.FpPopover, { label: 'Tone' }, {
+      trigger: () => h(kit.FpButton, null, () => 'Tone'),
+      default: () => h(kit.FpKnob, { label: 'Treble', modelValue: 40 }),
+    }),
+    prepare: async (wrapper) => {
+      await wrapper.get('button').trigger('click')
+      await flushPromises()
+      expect(document.querySelector('.fp-popover')).not.toBeNull()
+    },
+  },
+  {
+    name: 'dialog, open',
+    covers: ['FpDialog', 'FpDialogClose', 'FpButton', 'FpGelButton'],
+    render: () => h(kit.FpDialog, { title: 'Eject disc' }, {
+      trigger: () => h(kit.FpButton, null, () => 'Eject'),
+      default: () => h('p', null, 'The tray opens and playback stops.'),
+      footer: () => [
+        h(kit.FpDialogClose, { asChild: true }, () => h(kit.FpButton, null, () => 'Cancel')),
+        h(kit.FpGelButton, null, () => 'Eject'),
+      ],
+    }),
+    prepare: async (wrapper) => {
+      await wrapper.get('button').trigger('click')
+      await flushPromises()
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    },
+  },
 ]
 
 const mounted: VueWrapper[] = []
