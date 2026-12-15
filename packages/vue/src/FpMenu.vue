@@ -2,7 +2,8 @@
 // A faceplate menu: a brushed-chrome plate that drops from the button in its trigger slot. Reka's
 // DropdownMenu supplies the behaviour and ARIA (the menu button, arrow keys, type-ahead, Escape).
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
-import { onMounted, ref, useAttrs, watch } from 'vue'
+import { ref, useAttrs } from 'vue'
+import { useCarriedSkin } from './skin'
 
 export interface FpMenuProps {
   /** The side of the trigger the plate drops on. It flips to the other side when there is no room. */
@@ -41,22 +42,8 @@ const open = defineModel<boolean>('open', { default: false })
 // Class, style and any other attribute go on the plate.
 const attrs = useAttrs()
 
-// The plate is mounted away from the trigger, outside any skin set around the device, so it
-// carries the trigger's skin with it.
 const trigger = ref<{ $el: Node }>()
-const skin = ref<string>()
-function readSkin() {
-  const el = trigger.value?.$el
-  skin.value = el instanceof Element ? el.closest('[data-fp-skin]')?.getAttribute('data-fp-skin') ?? undefined : undefined
-}
-watch(open, (isOpen) => {
-  if (isOpen)
-    readSkin()
-})
-onMounted(() => {
-  if (open.value)
-    readSkin()
-})
+const skin = useCarriedSkin(trigger, open)
 </script>
 
 <template>
