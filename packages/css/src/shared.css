@@ -84,3 +84,34 @@
     scale: none;
   }
 }
+
+/*
+ * A tooltip lighting up, for <Transition name="fp-tooltip">: a fade only, since it sits right by
+ * the control and should not move. Exit is quicker.
+ */
+.fp-tooltip-enter-active,
+.fp-tooltip-leave-active {
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+}
+
+.fp-tooltip-enter-active {
+  transition-duration: 120ms;
+}
+
+.fp-tooltip-leave-active {
+  transition-duration: 90ms;
+}
+
+.fp-tooltip-enter-from,
+.fp-tooltip-leave-to {
+  opacity: 0;
+}
+
+/* Reduced motion: 1 ms rather than 0, as the dialog, so the tooltip still finishes leaving. */
+@media (prefers-reduced-motion: reduce) {
+  .fp-tooltip-enter-active,
+  .fp-tooltip-leave-active {
+    transition-duration: 1ms;
+  }
+}
