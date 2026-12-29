@@ -3,11 +3,11 @@
 // slot. Reka's Popover supplies the behaviour and ARIA (focus moves in and back, Escape and a click
 // outside close it).
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
-import { ref, useAttrs } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import { useCarriedSkin } from './skin'
 
 export interface FpPopoverProps {
-  /** The plate's accessible name, such as the trigger's own words. */
+  /** The plate's accessible name. Without one it takes the trigger's. */
   label?: string
   /** The side of the trigger the plate drops on. It flips to the other side when there is no room. */
   side?: 'top' | 'right' | 'bottom' | 'left'
@@ -48,6 +48,10 @@ const attrs = useAttrs()
 
 const trigger = ref<{ $el: Node }>()
 const skin = useCarriedSkin(trigger, open)
+
+// Reka names the plate after its trigger with aria-labelledby, which beats an aria-label. With
+// as-child the plate's own element decides, so a label there takes the trigger's name off.
+const name = computed(() => props.label ? { 'aria-label': props.label, 'aria-labelledby': undefined } : {})
 </script>
 
 <template>
@@ -57,16 +61,22 @@ const skin = useCarriedSkin(trigger, open)
     </PopoverTrigger>
     <PopoverPortal :to="props.to">
       <PopoverContent
+        as-child
         v-bind="attrs"
         class="fp-plate fp-popover"
-        :aria-label="props.label"
         :data-fp-skin="skin"
         :side="props.side"
         :align="props.align"
         :side-offset="4"
         :collision-padding="8"
+        :style="{
+          maxHeight: 'var(--reka-popover-content-available-height)',
+          maxWidth: 'var(--reka-popover-content-available-width)',
+        }"
       >
-        <slot />
+        <div v-bind="name">
+          <slot />
+        </div>
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>

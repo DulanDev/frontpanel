@@ -52,6 +52,26 @@ describe('fpPopover', () => {
     expect([...box.querySelectorAll('button')].map(button => button.textContent)).toEqual(['Low', 'High'])
   })
 
+  it('is named by its label, not by its trigger', async () => {
+    await open(tonePopover({ props: { label: 'Equaliser' } }))
+    expect(plate()!.getAttribute('aria-label')).toBe('Equaliser')
+    expect(plate()!.hasAttribute('aria-labelledby')).toBe(false)
+  })
+
+  it('takes its trigger\'s name without a label', async () => {
+    const wrapper = tonePopover({ props: { label: undefined } })
+    await open(wrapper)
+    expect(plate()!.hasAttribute('aria-label')).toBe(false)
+    expect(plate()!.getAttribute('aria-labelledby')).toBe(wrapper.get('button').attributes('id'))
+  })
+
+  it('is held to the room on the screen', async () => {
+    await open(tonePopover({ attrs: { style: 'gap: 4px' } }))
+    expect(plate()!.style.maxHeight).toBe('var(--reka-popover-content-available-height)')
+    expect(plate()!.style.maxWidth).toBe('var(--reka-popover-content-available-width)')
+    expect(plate()!.style.gap).toBe('4px')
+  })
+
   it('focuses its first control when it opens', async () => {
     await open(tonePopover())
     expect(document.activeElement?.textContent).toBe('Low')
