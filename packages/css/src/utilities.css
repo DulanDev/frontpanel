@@ -1778,8 +1778,8 @@
 /**
  * A dialog: an fp-window lifted over the page in the middle of the screen, above an fp-dialog-scrim.
  * Wear it with fp-module, or on a phone with the page extra's fp-sheet-panel and a `data-fp-sheet`
- * attribute, which sets it along the bottom edge. Its fp-window-body scrolls; the title bar and the
- * fp-dialog-actions row stay.
+ * attribute, which sets it along the bottom edge. Its fp-window-body scrolls, with fp-scroll-thin
+ * for the thin scrollbar; the title bar and the fp-dialog-actions row stay.
  */
 @utility fp-dialog {
   position: fixed;
@@ -1793,6 +1793,8 @@
   max-height: 85dvh;
   margin: auto;
   overflow: hidden;
+  /* Its own ink: it carries its device's skin to the end of the page, where the page's ink is another. */
+  color: var(--fp-color-ink);
   /* Focus goes to its first control; the dialog itself only holds it when it has none. */
   outline: none;
 

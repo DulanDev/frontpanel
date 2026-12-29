@@ -1,8 +1,9 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import FpButton from './FpButton.vue'
+import FpDialog from './FpDialog.vue'
 import FpTooltip from './FpTooltip.vue'
 import FpTooltipProvider from './FpTooltipProvider.vue'
 
@@ -48,6 +49,51 @@ describe('fpTooltip', () => {
     const description = document.getElementById(describedBy)!
     expect(description.getAttribute('role')).toBe('tooltip')
     expect(description.textContent).toBe('Record from the tuner')
+  })
+
+  it('describes its trigger with the text it shows after the text changes', async () => {
+    const text = ref('Copy')
+    const wrapper = mountTip(() => recTip({ text: text.value }))
+    await wrapper.get('button').trigger('focus')
+    await flushPromises()
+    text.value = 'Copied'
+    await flushPromises()
+    const description = document.getElementById(wrapper.get('button').attributes('aria-describedby')!)!
+    expect(description.textContent?.trim()).toBe('Copied')
+  })
+
+  it('adds its description to one the trigger already has', async () => {
+    const wrapper = mountTip(() => h(FpTooltip, { text: 'Record from the tuner' }, {
+      trigger: () => h(FpButton, { 'aria-describedby': 'hint' }, () => 'Rec'),
+    }))
+    const button = wrapper.get('button')
+    expect(button.attributes('aria-describedby')).toBe('hint')
+    await button.trigger('focus')
+    await flushPromises()
+    const [own, tip] = button.attributes('aria-describedby')!.split(' ')
+    expect(own).toBe('hint')
+    expect(document.getElementById(tip!)!.textContent?.trim()).toBe('Record from the tuner')
+    await button.trigger('blur')
+    await flushPromises()
+    expect(button.attributes('aria-describedby')).toBe('hint')
+  })
+
+  it('sits on a button that opens a dialog from v-model:open', async () => {
+    const open = ref(false)
+    const wrapper = mountTip(() => [
+      h(FpTooltip, { text: 'Opens the tray' }, {
+        trigger: () => h(FpButton, { 'aria-haspopup': 'dialog', 'onClick': () => { open.value = true } }, () => 'Eject'),
+      }),
+      h(FpDialog, { 'title': 'Eject disc', 'open': open.value, 'onUpdate:open': (value: boolean) => { open.value = value } }),
+    ] as unknown as ReturnType<typeof h>)
+    const button = wrapper.get('button')
+    button.element.focus()
+    await button.trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    document.querySelector('[role="dialog"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+    expect(document.activeElement).toBe(button.element)
   })
 
   it('leaves the trigger its own name', async () => {

@@ -15,14 +15,14 @@ afterEach(() => {
 })
 
 // An Eject dialog on a chrome button, with Cancel and Eject under it unless `footer` is false.
-function ejectDialog(options: { props?: Record<string, unknown>, attrs?: Record<string, unknown>, footer?: boolean, attachTo?: Element } = {}) {
+function ejectDialog(options: { props?: Record<string, unknown>, attrs?: Record<string, unknown>, body?: () => unknown, footer?: boolean, attachTo?: Element } = {}) {
   const wrapper = mount(FpDialog, {
     attachTo: options.attachTo ?? document.body,
     props: { title: 'Eject disc', ...options.props },
     attrs: options.attrs,
     slots: {
       trigger: () => h(FpButton, null, () => 'Eject'),
-      default: () => h('p', null, 'The tray opens and playback stops.'),
+      default: options.body ?? (() => h('p', null, 'The tray opens and playback stops.')),
       ...(options.footer === false
         ? {}
         : {
@@ -143,6 +143,23 @@ describe('fpDialog', () => {
   it('focuses the first control in its content or footer when it opens', async () => {
     await open(ejectDialog())
     expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
+  })
+
+  it('skips a control that cannot take focus', async () => {
+    await open(ejectDialog({ body: () => [h('input', { type: 'hidden', name: 'token' }), h('button', { tabindex: -1 }, 'Skip'), h('input', { id: 'name' })] }))
+    expect(document.activeElement?.id).toBe('name')
+  })
+
+  it('moves on when a control refuses focus, such as one that is not shown', async () => {
+    await open(ejectDialog({ body: () => h('input', { id: 'folded', onVnodeMounted: ({ el }) => {
+      el!.focus = () => {}
+    } }) }))
+    expect(document.activeElement?.textContent?.trim()).toBe('Cancel')
+  })
+
+  it('scrolls its body with the thin scrollbar', async () => {
+    await open(ejectDialog())
+    expect(dialog()!.querySelector('.fp-window-body')!.classList).toContain('fp-scroll-thin')
   })
 
   it('focuses its close button when its content and footer have no control', async () => {

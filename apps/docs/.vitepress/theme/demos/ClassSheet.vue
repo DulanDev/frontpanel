@@ -160,7 +160,7 @@ const tracks = ['01 Intro', '02 Chrome Horizon', '03 Gel Pressure', '04 Silkscre
                     Close
                   </button>
                 </div>
-                <div class="fp-window-body">
+                <div class="fp-window-body fp-scroll-thin">
                   The tray opens and playback stops.
                 </div>
                 <div class="fp-dialog-actions">

@@ -273,6 +273,10 @@ button keeps its `aria-label`. Never put anything in a tooltip that is not said 
 Wrap the device in an `FpTooltipProvider` so its tooltips share their timing: once one is lit,
 moving to the next control lights its tooltip at once.
 
+A tooltip does not go in another overlay's `trigger` slot: that slot's button must be the control
+itself. For a button that opens a dialog and has a tooltip, put the button in the tooltip with
+`aria-haspopup="dialog"`, and open the dialog from `v-model:open`.
+
 <div class="vp-raw demo demo-surface demo-row">
   <FpTooltipProvider>
     <FpButtonGroup aria-label="Transport">
