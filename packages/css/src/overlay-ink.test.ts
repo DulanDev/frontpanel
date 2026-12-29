@@ -10,7 +10,7 @@ root.walkAtRules('utility', rule => void utilities.set(rule.params, rule))
 // An overlay mounts at the end of the page and carries its device's skin there, so it cannot take
 // its text colour from the page: a Gunmetal dialog on a Silver page would be dark on dark.
 describe('overlays', () => {
-  it.each(['fp-dialog', 'fp-menu'])('%s sets its own ink', (name) => {
+  it.each(['fp-dialog', 'fp-menu', 'fp-tooltip'])('%s sets its own ink', (name) => {
     expect(utilities.get(name)!.nodes!.some(node => node.type === 'decl' && node.prop === 'color')).toBe(true)
   })
 })

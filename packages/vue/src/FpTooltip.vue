@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // A tooltip: a small LCD tag that lights up beside a control on hover or focus. Reka's Tooltip
 // supplies the behaviour and ARIA (it describes its trigger; Escape closes it; touch never opens it).
-import type { FunctionalComponent } from 'vue'
-import { TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger } from 'reka-ui'
-import { inject, ref, useAttrs } from 'vue'
+import type { FunctionalComponent, VNode } from 'vue'
+import { Slot, TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger } from 'reka-ui'
+import { cloneVNode, Comment, Fragment, h, inject, ref, useAttrs } from 'vue'
 import { useCarriedSkin } from './skin'
 import { tooltipDelay, tooltipProviderKey } from './tooltip'
 
@@ -30,13 +30,17 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<FpTooltipProps>(), { side: 'top', align: 'center', to: 'body' })
 
 defineSlots<{
-  /** The control the tag describes, such as an `FpButton`. It must take focus. */
+  /**
+   * The control the tag describes, such as an `FpButton`. It must take focus. A description it
+   * already has (`aria-describedby`) is read before the tag's.
+   */
   trigger?: (props: { open: boolean }) => unknown
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
 
-// Class, style and any other attribute go on the tag.
+// Class, style and any other attribute go on the tag. Reka reads the description off the tag only
+// once, so the template also gives it `text` as the aria-label, which it follows.
 const attrs = useAttrs()
 
 const trigger = ref<{ $el: Node }>()
@@ -45,18 +49,40 @@ const skin = useCarriedSkin(trigger, open)
 // Inside an FpTooltipProvider the tooltip shares its timing; on its own it brings its own.
 const shared = inject(tooltipProviderKey, false)
 const Passthrough: FunctionalComponent = (_, { slots }) => slots.default?.()
+
+// Reka hands the control its attributes, but the control's own win, so one that already has an
+// aria-describedby would lose the tag's. This sits between the two and gives it both.
+const Described: FunctionalComponent = (_, { attrs, slots }) => {
+  const control = firstControl(slots.default?.() ?? [])
+  if (!control)
+    return null
+  const ids = [control.props?.['aria-describedby'], attrs['aria-describedby']].filter(Boolean).join(' ')
+  return h(Slot, attrs, () => ids ? cloneVNode(control, { 'aria-describedby': ids }) : control)
+}
+Described.inheritAttrs = false
+
+function firstControl(nodes: VNode[]): VNode | undefined {
+  for (const node of nodes) {
+    const control = node.type === Fragment && Array.isArray(node.children) ? firstControl(node.children as VNode[]) : node
+    if (control && control.type !== Comment)
+      return control
+  }
+}
 </script>
 
 <template>
   <component :is="shared ? Passthrough : TooltipProvider" v-bind="shared ? {} : { delayDuration: tooltipDelay }">
     <TooltipRoot v-model:open="open">
       <TooltipTrigger ref="trigger" as-child>
-        <slot name="trigger" :open="open" />
+        <Described>
+          <slot name="trigger" :open="open" />
+        </Described>
       </TooltipTrigger>
       <TooltipPortal :to="props.to">
         <Transition name="fp-tooltip">
           <TooltipContent
             v-bind="attrs"
+            :aria-label="props.text"
             class="fp-tooltip"
             :data-fp-skin="skin"
             :side="props.side"
