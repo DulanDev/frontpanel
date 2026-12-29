@@ -1897,6 +1897,23 @@
  */
 @utility fp-popover {
   padding: 0.75rem;
+  /* Taller than the room it has, it scrolls; the room is its caller's max-height, or Reka's. */
+  overflow: auto;
+  /*
+   * The plate's highlight, ended inside the padding rather than at 40%: under text it is too light
+   * for Gunmetal's ink, and a tall plate would stretch it there.
+   */
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--fp-color-chrome-hi) 60%, var(--fp-color-chrome-100)) 0%,
+    var(--fp-color-chrome-100) 0.75rem,
+    var(--fp-color-chrome-300) 100%
+  );
+
+  /* Silkscreen in full ink: ink-soft is too faint on chrome-100 in Gunmetal. */
+  & .fp-silk {
+    color: var(--fp-color-ink);
+  }
 }
 
 /**

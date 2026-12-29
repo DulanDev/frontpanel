@@ -18,3 +18,21 @@ describe('fp-plate', () => {
     expect(rules('fp-plate').filter(rule => !menu.includes(rule))).toEqual([])
   })
 })
+
+// The top of the plate's chrome is too light for Gunmetal's ink. On a plate of controls that
+// highlight ends inside the padding, however tall the plate, so text sits only between chrome-100
+// and chrome-300: pairs contrast-pairs.ts holds to WCAG AA for `ink`, not for `ink-soft`.
+describe('fp-popover', () => {
+  const popover = utilities.get('fp-popover')!.toString()
+
+  it('ends its highlight inside its padding', () => {
+    const padding = /padding: ([\d.]+)rem;/.exec(popover)?.[1]
+    const highlight = /var\(--fp-color-chrome-100\) ([\d.]+)rem,/.exec(popover)?.[1]
+    expect(Number(highlight)).toBeGreaterThan(0)
+    expect(Number(highlight)).toBeLessThanOrEqual(Number(padding))
+  })
+
+  it('prints its silkscreen labels in full ink', () => {
+    expect(popover).toMatch(/\.fp-silk \{\s*color: var\(--fp-color-ink\);/)
+  })
+})

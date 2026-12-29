@@ -18,7 +18,7 @@ export interface ContrastPair {
 export const contrastPairs: ContrastPair[] = [
   { fg: 'ink', bg: 'shell', kind: 'text', where: 'text on the device body' },
   { fg: 'ink', bg: 'shell-matte', kind: 'text', where: 'text in a module' },
-  { fg: 'ink', bg: 'chrome-100', kind: 'text', where: 'chrome button label, light end' },
+  { fg: 'ink', bg: 'chrome-100', kind: 'text', where: 'chrome button label, light end; label on a plate of controls' },
   { fg: 'ink', bg: 'chrome-300', kind: 'text', where: 'chrome button label, dark end' },
   { fg: 'ink', bg: 'well', kind: 'text', where: 'text in a recessed well' },
   { fg: 'ink', bg: 'field', kind: 'text', where: 'text in a field' },
