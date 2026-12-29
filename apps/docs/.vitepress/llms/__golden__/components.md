@@ -290,7 +290,7 @@ Name the plate with `label`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` |  | The plate's accessible name, such as the trigger's own words. |
+| `label` | `string` |  | The plate's accessible name. Without one it takes the trigger's. |
 | `side` | `"left" \| "right" \| "bottom" \| "top"` | `"bottom"` | The side of the trigger the plate drops on. It flips to the other side when there is no room. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | How the plate lines up with the trigger along that side. |
 | `modal` | `boolean` |  | Shuts out the rest of the page while the plate is open: focus stays inside it, and pointer events and scrolling outside it are blocked. Off by default, so the device stays in use while a control on the plate is set. |
