@@ -221,6 +221,19 @@ const fixtures: Fixture[] = [
     },
   },
   {
+    name: 'popover with a knob, open',
+    covers: ['FpPopover', 'FpKnob', 'FpButton'],
+    render: () => h(kit.FpPopover, { label: 'Tone' }, {
+      trigger: () => h(kit.FpButton, null, () => 'Tone'),
+      default: () => h(kit.FpKnob, { label: 'Treble', modelValue: 40 }),
+    }),
+    prepare: async (wrapper) => {
+      await wrapper.get('button').trigger('click')
+      await flushPromises()
+      expect(document.querySelector('.fp-popover')).not.toBeNull()
+    },
+  },
+  {
     name: 'dialog, open',
     covers: ['FpDialog', 'FpDialogClose', 'FpButton', 'FpGelButton'],
     render: () => h(kit.FpDialog, { title: 'Eject disc' }, {
