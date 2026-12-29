@@ -225,6 +225,10 @@ html:has(.VPLocalSearchBox) {
   line-height: 1;
 }
 
+.demo-dialog-text {
+  margin: 0;
+}
+
 .demo-well {
   padding: 8px 12px;
 }

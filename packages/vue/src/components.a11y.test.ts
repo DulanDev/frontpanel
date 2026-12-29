@@ -206,6 +206,23 @@ const fixtures: Fixture[] = [
       expect(document.querySelector('[role="menu"]')).not.toBeNull()
     },
   },
+  {
+    name: 'dialog, open',
+    covers: ['FpDialog', 'FpDialogClose', 'FpButton', 'FpGelButton'],
+    render: () => h(kit.FpDialog, { title: 'Eject disc' }, {
+      trigger: () => h(kit.FpButton, null, () => 'Eject'),
+      default: () => h('p', null, 'The tray opens and playback stops.'),
+      footer: () => [
+        h(kit.FpDialogClose, { asChild: true }, () => h(kit.FpButton, null, () => 'Cancel')),
+        h(kit.FpGelButton, null, () => 'Eject'),
+      ],
+    }),
+    prepare: async (wrapper) => {
+      await wrapper.get('button').trigger('click')
+      await flushPromises()
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    },
+  },
 ]
 
 const mounted: VueWrapper[] = []

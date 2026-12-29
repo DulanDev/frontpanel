@@ -60,6 +60,7 @@
     --fp-color-error-text: #b3261e;
     --fp-color-backdrop: #a3b0c3;
     --fp-color-backdrop-hi: #e2e8f0;
+    --fp-color-scrim: rgb(26 31 41 / 0.45);
     --fp-font-display: "Michroma", "Arial Black", sans-serif;
     --fp-font-lcd: "VT323", "Courier New", monospace;
     --fp-font-ui: Tahoma, Verdana, "Segoe UI", system-ui, sans-serif;
@@ -108,6 +109,7 @@
       --fp-color-error-text: #ff8a80;
       --fp-color-backdrop: #0d1016;
       --fp-color-backdrop-hi: #1c2230;
+      --fp-color-scrim: rgb(11 14 18 / 0.6);
     }
   }
 
@@ -153,5 +155,6 @@
     --fp-color-error-text: #ff8a80;
     --fp-color-backdrop: #0d1016;
     --fp-color-backdrop-hi: #1c2230;
+    --fp-color-scrim: rgb(11 14 18 / 0.6);
   }
 }
