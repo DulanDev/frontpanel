@@ -56,16 +56,22 @@ const skin = useCarriedSkin(trigger, open)
 
 // Reka focuses the first control in the dialog, which is the close button in the title bar. Focus
 // goes to the first control in the content or footer instead, and to the close button only when
-// they have none. A caller's own @open-auto-focus decides for itself.
-const focusable = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+// they have none. A control can refuse focus (one that is not shown, or in a disabled fieldset), so
+// each is tried until focus lands in the dialog. A caller's own @open-auto-focus decides for itself.
+const focusable = ['a[href]', 'button', 'input:not([type="hidden"])', 'select', 'textarea', '[tabindex]']
+  .map(control => `${control}:not([disabled], [tabindex="-1"])`)
+  .join(', ')
 function focusFirst(event: Event) {
   if (attrs.onOpenAutoFocus)
     return
   const box = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
-  const first = box?.querySelector<HTMLElement>(`:is(.fp-window-body, .fp-dialog-actions) :is(${focusable})`)
-  if (first) {
-    event.preventDefault()
-    first.focus()
+  for (const control of box?.querySelectorAll<HTMLElement>(`:is(.fp-window-body, .fp-dialog-actions) :is(${focusable})`) ?? []) {
+    control.focus()
+    // Not `=== control`: a group of keys hands focus on to its latched key.
+    if (box?.contains(document.activeElement)) {
+      event.preventDefault()
+      return
+    }
   }
 }
 </script>
@@ -98,7 +104,7 @@ function focusFirst(event: Event) {
               </FpButton>
             </DialogClose>
           </div>
-          <div class="fp-window-body">
+          <div class="fp-window-body fp-scroll-thin">
             <slot />
           </div>
           <div v-if="$slots.footer" class="fp-dialog-actions">
